@@ -1,0 +1,52 @@
+
+
+<input type="number" id="width" placeholder="Введите ширину (100-300)" />
+<input type="number" id="height" placeholder="Введите высоту (100-300)" />
+<button id="submitBtn">Показать изображение</button>
+<div id="result"></div>
+<p id="message"></p>
+
+
+document.getElementById('submitBtn').addEventListener('click', function() {
+  const widthInput = document.querySelector('#width');
+  const heightInput = document.querySelector('#height');
+  const message = document.getElementById('message');
+  const resultDiv = document.getElementById('result');
+
+
+  message.textContent = '';
+  resultDiv.innerHTML = '';
+
+  const width = parseInt(widthInput.value, 10);
+  const height = parseInt(heightInput.value, 10);
+
+  
+  if (
+    isNaN(width) || isNaN(height) ||
+    width < 100 || width > 300 ||
+    height < 100 || height > 300
+  ) {
+    message.textContent = 'одно из чисел вне диапазона от 100 до 300';
+    return;
+  }
+
+  
+  const url = `https://dummyimage.com/${width}x${height}`;
+
+  // Отправляем fetch-запрос
+  fetch(url)
+    .then(response => {
+      if (response.ok) {
+        // Объект ответа не нужен, изображение сразу можно вставить по URL
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = `Image ${width}x${height}`;
+        resultDiv.appendChild(img);
+      } else {
+        throw new Error('Ошибка загрузки изображения');
+      }
+    })
+    .catch(() => {
+      message.textContent = 'Ошибка при получении изображения';
+    });
+});

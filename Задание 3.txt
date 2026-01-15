@@ -1,0 +1,49 @@
+
+
+<input type="number" id="numberInput" placeholder="Введите число от 1 до 10" />
+<button id="fetchButton">Получить картинки</button>
+<div id="result"></div>
+<p id="message"></p>
+
+
+
+
+document.getElementById('fetchButton').addEventListener('click', function() {
+  const input = document.querySelector('#numberInput');
+  const message = document.getElementById('message');
+  const resultDiv = document.getElementById('result');
+
+
+  message.textContent = '';
+  resultDiv.innerHTML = '';
+
+  const value = parseInt(input.value, 10);
+
+  if (isNaN(value) || value < 1 || value > 10) {
+    message.textContent = 'число вне диапазона от 1 до 10';
+    return;
+  }
+
+  const url = `https://jsonplaceholder.typicode.com/photos?_limit=${value}`;
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('GET', url);
+  xhr.onload = function() {
+    if (xhr.status === 200) {
+      const data = JSON.parse(xhr.responseText);
+      data.forEach(photo => {
+        const img = document.createElement('img');
+        img.src = photo.thumbnailUrl;
+        img.alt = photo.title;
+        img.style.margin = '5px';
+        resultDiv.appendChild(img);
+      });
+    } else {
+      message.textContent = 'Ошибка при получении данных';
+    }
+  };
+  xhr.onerror = function() {
+    message.textContent = 'Ошибка при выполнении запроса';
+  };
+  xhr.send();
+});

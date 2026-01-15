@@ -1,0 +1,75 @@
+<h2>Номер страницы</h2>
+<input type="number" id="pageInput" placeholder="от 1 до 10" />
+
+<h2>Лимит</h2>
+<input type="number" id="limitInput" placeholder="от 1 до 10" />
+
+<button id="requestBtn">запрос</button>
+
+<div id="messages"></div>
+<div id="imagesContainer"></div>
+
+
+window.onload = function() {
+  const savedData = localStorage.getItem('lastRequest');
+  if (savedData) {
+    const { page, limit, images } = JSON.parse(savedData);
+    displayImages(images);
+  }
+};
+
+
+function displayImages(images) {
+  const container = document.getElementById('imagesContainer');
+  container.innerHTML = '';
+  images.forEach(img => {
+    const imgElem = document.createElement('img');
+    imgElem.src = img.url;
+    imgElem.style.margin = '5px';
+    container.appendChild(imgElem);
+  });
+}
+
+
+document.getElementById('requestBtn').onclick = () => {
+  const pageValue = document.getElementById('pageInput').value;
+  const limitValue = document.getElementById('limitInput').value;
+  const messagesDiv = document.getElementById('messages');
+  messagesDiv.innerHTML = '';
+
+  const page = parseInt(pageValue, 10);
+  const limit = parseInt(limitValue, 10);
+
+  const pageValid = !isNaN(page) && page >= 1 && page <= 10;
+  const limitValid = !isNaN(limit) && limit >= 1 && limit <= 10;
+
+  
+  if (!pageValid && !limitValid) {
+    messagesDiv.textContent = 'Номер страницы и лимит вне диапазона от 1 до 10';
+    return;
+  } else if (!pageValid) {
+    messagesDiv.textContent = 'Номер страницы вне диапазона от 1 до 10';
+    return;
+  } else if (!limitValid) {
+    messagesDiv.textContent = 'Лимит вне диапазона от 1 до 10';
+    return;
+  }
+
+ 
+  const url = `https://jsonplaceholder.typicode.com/photos?_page=${page}&_limit=${limit}`;
+
+  fetch(url)
+    .then(response => {
+      if (!response.ok) throw new Error('Ошибка сети');
+      return response.json();
+    })
+    .then(data => {
+      // Сохраняем данные в localStorage
+      localStorage.setItem('lastRequest', JSON.stringify({ page, limit, images: data }));
+      // Выводим картинки
+      displayImages(data);
+    })
+    .catch(() => {
+      document.getElementById('messages').textContent = 'Ошибка при загрузке данных';
+    });
+};
